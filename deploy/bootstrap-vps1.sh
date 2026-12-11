@@ -211,7 +211,10 @@ install -d -m 0755 /etc/letsencrypt/renewal-hooks/deploy
 cat >/etc/letsencrypt/renewal-hooks/deploy/reload-nginx <<'HOOK'
 #!/usr/bin/env bash
 set -e
-nginx -t
+if ! nginx_check="$(nginx -t 2>&1)"; then
+  printf '%s\n' "$nginx_check" >&2
+  exit 1
+fi
 systemctl reload nginx
 HOOK
 chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/reload-nginx
