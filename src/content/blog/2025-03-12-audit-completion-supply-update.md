@@ -7,7 +7,7 @@ image: /images/optimized/audit-complete.webp
 excerpt: "Important update on our recent audit completion and current supply status of Salvium."
 ---
 
-We're pleased to announce the successful completion of Salvium's comprehensive supply audit. This audit became necessary after a security incident allowed unauthorized coin minting. For detailed information, please visit: [Salvium Knowledge Base - Supply Audit](https://salvium.io/salvium-knowledge-base/salvium-supply-audit/).
+We're pleased to announce the successful completion of Salvium's comprehensive supply audit. This audit became necessary after a security incident allowed unauthorized coin minting. For detailed information, see the archived Salvium supply-audit material in the project documentation.
 
 The audit has been thorough and extensive. We deeply appreciate the community's support throughout this process. With the audit now finalized, we can fully redirect our focus to Salvium One development, accelerating the project into its next phase.
 

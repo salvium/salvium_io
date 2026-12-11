@@ -7,16 +7,16 @@
 //
 // Each entry: [<old path under dist/>, <target URL>].
 //   - Internal targets (start with '/') route inside the Astro app.
-//   - Absolute targets go to docs.salvium.io for the migrated KB.
+//   - Absolute targets go to docs.salvium.network for the migrated KB.
 //
 // Run from postbuild after Astro emits dist/. Internal target paths are
-// PREFIXED with the configured BASE so the same script works for both
-// preview (BASE=/salvium-site) and production (BASE='').
+// PREFIXED with the configured BASE so the same script works for local
+// preview and production. Both use `/` unless a different base is supplied.
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-const BASE = (process.env.SITE_BASE ?? '/salvium-site').replace(/\/+$/, '');
+const BASE = (process.env.SITE_BASE ?? '/').replace(/\/+$/, '');
 const prefix = (p) => (p.startsWith('http') ? p : (BASE + (p.startsWith('/') ? p : '/' + p)));
 
 const REDIRECTS = [
@@ -30,35 +30,35 @@ const REDIRECTS = [
   ['brand-toolkit',   prefix('/tools')],
 
   // Knowledge base — root + every subpath the old site published. The docs
-  // moved to docs.salvium.io with a different URL structure, so all of
+  // moved to docs.salvium.network with a different URL structure, so all of
   // these land at the docs home rather than guessing per-page mappings.
-  ['salvium-knowledge-base',                                       'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/about-privacy',                          'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/asynchronous-transactions-at',           'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/audit-manual-validation-process',        'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/audits',                                 'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/calculating-current-yield',              'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/compliance-statement',                   'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/daemon-rpc',                             'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/desktop-wallet-user-guide',              'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/exchange-mode-in-salvium-cli-wallet',    'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/explorer',                               'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/funding-and-token-allocation',           'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/get-started-with-salvium',               'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/how-to-get-involved',                    'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/mining-and-emissions',                   'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/project-roadmap',                        'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/project-team-and-history',               'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/protocol_tx',                            'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/salvium-litepaper',                      'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/salvium-supply-audit',                   'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/salvium-treasury-report-q3-2024',        'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/salvium-wallet-cli-user-guide',          'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/staking-and-yield',                      'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/supply-and-market-cap',                  'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/the-salvium-protocol-and-smart-contracts', 'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/wallet-rpc',                             'https://docs.salvium.io/'],
-  ['salvium-knowledge-base/what-is-salvium',                        'https://docs.salvium.io/'],
+  ['salvium-knowledge-base',                                       'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/about-privacy',                          'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/asynchronous-transactions-at',           'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/audit-manual-validation-process',        'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/audits',                                 'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/calculating-current-yield',              'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/compliance-statement',                   'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/daemon-rpc',                             'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/desktop-wallet-user-guide',              'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/exchange-mode-in-salvium-cli-wallet',    'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/explorer',                               'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/funding-and-token-allocation',           'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/get-started-with-salvium',               'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/how-to-get-involved',                    'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/mining-and-emissions',                   'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/project-roadmap',                        'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/project-team-and-history',               'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/protocol_tx',                            'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/salvium-litepaper',                      'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/salvium-supply-audit',                   'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/salvium-treasury-report-q3-2024',        'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/salvium-wallet-cli-user-guide',          'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/staking-and-yield',                      'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/supply-and-market-cap',                  'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/the-salvium-protocol-and-smart-contracts', 'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/wallet-rpc',                             'https://docs.salvium.network/'],
+  ['salvium-knowledge-base/what-is-salvium',                        'https://docs.salvium.network/'],
 ];
 
 function html(target) {

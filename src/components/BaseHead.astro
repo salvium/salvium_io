@@ -23,8 +23,8 @@ interface Props {
 
 const { title, description = SITE_DESCRIPTION, ogImage, article = false } = Astro.props;
 
-// Canonical URL: Astro.site is the site URL (production: https://salvium.io,
-// preview: https://zarcg.github.io/salvium-site).
+// Canonical URL: Astro.site is the configured site URL. Production defaults
+// to https://www.salvium.network; local builds may override it.
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 // Page <title>: append the site name unless the page IS the site root.
@@ -48,8 +48,7 @@ const ogImageUrl = ogImage
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalURL} />
 
-<!-- Favicons + manifest. href() prefixes the configured base so they
-     resolve on the preview at /salvium-site/ AND production at /. -->
+<!-- Favicons + manifest. href() prefixes the configured base. -->
 <link rel="icon" type="image/svg+xml" href={href('/favicon/favicon.svg')} />
 <link rel="icon" type="image/png" sizes="96x96" href={href('/favicon/favicon-96x96.png')} />
 <link rel="icon" type="image/png" sizes="32x32" href={href('/favicon/favicon-32x32.png')} />

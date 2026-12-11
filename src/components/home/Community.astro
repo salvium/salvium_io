@@ -3,11 +3,12 @@
 // App.jsx:1948-1993: feature-card surface, big headline + intro, and a
 // row of btn-primary social buttons each with a leading icon-chip.
 import Reveal from '../Reveal.astro';
+import { DISCORD_URL, X_HANDLE, X_NAME, X_URL } from '../../consts';
 
 const SOCIALS = [
   {
-    name: 'X (Twitter)',
-    href: 'https://x.com/salvium_io',
+    name: `${X_NAME} (${X_HANDLE})`,
+    href: X_URL,
     icon: '<path d="M18 2h3l-7.5 8.6L22 22h-6.8l-5.3-6.9L4 22H1l8-9.2L1 2h6.9l4.8 6.3z"/>',
   },
   {
@@ -17,7 +18,7 @@ const SOCIALS = [
   },
   {
     name: 'Discord',
-    href: 'https://discord.com/invite/P3rrAjkyYs',
+    href: DISCORD_URL,
     icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   },
   {

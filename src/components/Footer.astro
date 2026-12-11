@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import { href } from '../lib/href';
+import { DISCORD_URL, X_HANDLE, X_NAME, X_URL } from '../consts';
 
 const today = new Date();
 
@@ -8,9 +9,9 @@ const today = new Date();
 // with all the section links can come in Phase 2 when we port more pages.
 const SOCIAL = [
   { label: 'GitHub',   href: 'https://github.com/salvium' },
-  { label: 'Twitter',  href: 'https://x.com/salvium_io' },
+  { label: `${X_NAME} (${X_HANDLE})`, href: X_URL },
   { label: 'Telegram', href: 'https://t.me/salviumcommunity' },
-  { label: 'Discord',  href: 'https://discord.com/invite/P3rrAjkyYs' },
+  { label: 'Discord',  href: DISCORD_URL },
   { label: 'Reddit',   href: 'https://www.reddit.com/user/Salvium_Project/' },
 ];
 

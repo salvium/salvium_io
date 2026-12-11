@@ -2,6 +2,7 @@
 // Static content for the locally hosted pages.
 // Edit these arrays/objects to update page content.
 // ---------------------------------------------------------------------------
+import { PROJECT_LEAD } from '../consts.ts';
 
 export const ABOUT_CONTENT = {
   eyebrow: '/ About',
@@ -30,6 +31,19 @@ export const ABOUT_CONTENT = {
         'Security is paramount at Salvium. We champion ethical usage while ensuring regulatory compliance, laying the groundwork for truly private decentralized finance. Our selective transparency features allow users to control their privacy level — crucial for exchange compliance. The platform is proactively designed with upcoming regulations in mind, ensuring long-term sustainability and adoption.',
     },
   ],
+  leadership: {
+    title: 'Current Project Leadership',
+    intro:
+      'Salvium is maintained as an open-source project with public code, community review, and transparent project stewardship.',
+    members: [
+      {
+        name: PROJECT_LEAD.name,
+        role: PROJECT_LEAD.role,
+        body:
+          'Leads current project coordination, infrastructure, releases, and community operations for Salvium.',
+      },
+    ],
+  },
   distribution: {
     title: 'Token Distribution',
     intro:
@@ -73,7 +87,7 @@ export const FAQ_CONTENT = [
       },
       {
         q: 'Who is behind the Salvium project?',
-        a: "Salvium is developed by a team of experienced, anonymous experts in Monero, decentralized finance (DeFi), and applied cryptography. While the team members remain anonymous to maintain the project's decentralized nature, they bring a wealth of experience from pioneering work in implementing advanced cryptographic techniques for transaction privacy and security. The project began as a research initiative in early 2023 and has since evolved into a full-fledged blockchain platform.",
+        a: 'Salvium is currently led and maintained by TallGuy955, working in the open with contributors and community members. The source code and project activity are publicly available through the Salvium GitHub organization.',
       },
     ],
   },
@@ -273,7 +287,7 @@ export const TOOLS_CONTENT = {
     },
   ],
   // Community-built tools and utilities — these are operated by third
-  // parties on independent domains (not salvium.io). Initial set sourced
+  // parties on independent domains. Initial set sourced
   // from a community contribution; verify any new entries point at
   // reputable, currently-live endpoints before adding.
   community: [

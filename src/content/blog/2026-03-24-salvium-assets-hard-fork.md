@@ -50,15 +50,15 @@ The Salvium Meta Generator is a web tool that handles all of this. Select your t
 
 It supports all four token types out of the box: NFTs with image URIs and trait attributes, real-world assets with valuations and legal document hashes, invoice tokens, and governance proposals. The optional compliance section is available for any type.
 
-The Meta Generator is live now at [meta-generator.salvium.io](https://meta-generator.salvium.io) and the source is on GitHub.
+The Meta Generator is live at [meta-generator.salvium.network](https://meta-generator.salvium.network) and the source is on GitHub.
 
 ## Developer resources
 
 We've published a full documentation set covering the token protocol, the SDK, the RPC interface, and step-by-step setup guides:
 
-- [**Salvium Assets Overview**](https://docs.salvium.io/TOKENS/) — what you can tokenise, how the system works, and where to start
-- [**Tokens Documentation Hub**](https://docs.salvium.io/TOKENS/) — the complete reference: protocol spec, metadata schema, SDK, middleware, and RPC methods
-- [**Getting Started Guide**](https://docs.salvium.io/TOKENS/getting-started/) — set up a testnet, fund a wallet, and mint your first token from scratch
+- [**Salvium Assets Overview**](https://docs.salvium.network/TOKENS/) — what you can tokenise, how the system works, and where to start
+- [**Tokens Documentation Hub**](https://docs.salvium.network/TOKENS/) — the complete reference: protocol spec, metadata schema, SDK, middleware, and RPC methods
+- [**Getting Started Guide**](https://docs.salvium.network/TOKENS/getting-started/) — set up a testnet, fund a wallet, and mint your first token from scratch
 
 These are designed to get developers building from day one. The TypeScript SDK handles encoding, hashing, and RPC authentication automatically. A middleware proxy is included for browser-based applications that can't do Digest auth natively. And a demo UI shows the full lifecycle — marketplace browsing, token creation, and on-chain verification — backed by a real testnet.
 
@@ -70,7 +70,7 @@ These are designed to get developers building from day one. The TypeScript SDK h
 
 **Wallet users:** Update your GUI or CLI wallet when the new version is available. Your funds and addresses are unchanged.
 
-**Developers:** Start with the [Getting Started guide](https://docs.salvium.io/TOKENS/getting-started/) on testnet now. Everything you build will work identically on mainnet after the fork.
+**Developers:** Start with the [Getting Started guide](https://docs.salvium.network/TOKENS/getting-started/) on testnet now. Everything you build will work identically on mainnet after the fork.
 
 ---
 

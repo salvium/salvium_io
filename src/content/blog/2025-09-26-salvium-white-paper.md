@@ -93,9 +93,9 @@ This white paper represents more than technical documentation - it's a manifesto
 **View Security Audits**: [github.com/salvium/salvium_library/tree/main/audits](https://github.com/salvium/salvium_library/tree/main/audits)
 
 **Join Our Community**:
-- Discord: [discord.com/invite/P3rrAjkyYs](https://discord.com/invite/P3rrAjkyYs)
+- Discord: [discord.gg/kmTbGGnp2](https://discord.gg/kmTbGGnp2)
 - Telegram: [t.me/salvium_official](https://t.me/salvium_official)
-- X: [x.com/salvium_io](https://x.com/salvium_io)
+- X: [SalviumNetwork (@SalviumNetworx)](https://x.com/SalviumNetworx)
 
 ## The Bottom Line
 

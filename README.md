@@ -1,8 +1,8 @@
 # Salvium site (Astro)
 
 Successor to [`salvium/salvium_io`](https://github.com/salvium/salvium_io). Astro
-static-site generator with React islands for the interactive bits, deployed to
-GitHub Pages.
+static-site generator with React islands for the interactive bits. Production
+is served by Nginx on VPS1 at `https://www.salvium.network`.
 
 **Why Astro:** the Jekyll site had the right architecture (static HTML, free
 SEO, real permalinks, drop-a-markdown-file-to-publish) but a dated visual
@@ -15,7 +15,7 @@ component ergonomics + a fraction of the JavaScript.
 
 ```sh
 npm install
-npm run dev          # http://localhost:4321/salvium-site/
+npm run dev          # http://localhost:4321/
 npm run build        # production build to ./dist/
 npm run preview      # serve the built dist locally
 ```
@@ -59,19 +59,18 @@ src/
 └── consts.ts
 ```
 
-## Two deploy targets
+## Build targets
 
-The Astro `site` and `base` come from environment variables so the same code
-ships to both targets:
+The production domain is the default. Environment variables can override it
+for an isolated preview:
 
-| Target     | `SITE_URL`                  | `SITE_BASE`     | Public URL                                  |
-|------------|-----------------------------|-----------------|---------------------------------------------|
-| Preview    | `https://zarcg.github.io`   | `/salvium-site` | https://zarcg.github.io/salvium-site/       |
-| Production | `https://salvium.io`        | `/`             | https://salvium.io  (after CNAME cutover)   |
+| Target     | `SITE_URL`                    | `SITE_BASE` | Public URL                      |
+|------------|-------------------------------|-------------|---------------------------------|
+| Production | `https://www.salvium.network` | `/`         | https://www.salvium.network     |
+| Local meta | `http://localhost:4321`       | `/`         | http://localhost:4321           |
 
-The deploy workflow (`.github/workflows/deploy.yml`) defaults to preview. To
-cut over: trigger `workflow_dispatch` with the production values, drop a
-`CNAME` file in `public/`, and switch DNS.
+VPS1 builds and serves the generated `dist/` directory from a dedicated Nginx
+virtual host. See `deploy/VPS1.md` and `deploy/bootstrap-vps1.sh`.
 
 ## Status
 

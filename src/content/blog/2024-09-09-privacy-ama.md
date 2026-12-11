@@ -17,7 +17,7 @@ Salvium was originally called Fulmo as a nod to Monero (meaning ‘coin’), Ful
 
 ## 2\. Can you tell us about each team member’s background? Have you worked on other projects before?
 
-While we haven’t focused on individual identities, we’re not anonymous. But we are also not seeking exposure. The lead developers are known in the space as Dweab and Neac and are responsible for creating the coloured coin technology used in projects like Haven Protocol. Both are also fully doxxed, and their careers are known. Dweab started as a software engineer and mathematician and then went into high-level corporate roles. Neac has been a software engineer for over 30 years and is also a very accomplished and capable mathematician and cryptographer. Beyond these two individuals, there is a wider team of contributors that have a broad range of skills, including economics, finance, DevOps, technical, and creative.
+At the time of this AMA, Salvium was led by earlier contributors with backgrounds in software engineering, mathematics, cryptography, economics, finance, DevOps, and creative work. This answer describes the project's historical structure and does not represent its current leadership.
 
 ## 3\. You have chosen to have the project funds (12% of max supply) locked in a contract with gradual release over 24 months. Why did you choose this setup over other funding options, such as a block tax, premine, or community donations?
 
