@@ -10,15 +10,14 @@ import tailwindcss from '@tailwindcss/vite';
 // interactive bits (canvas effects, copy-to-clipboard, blog search). Deploys
 // to GitHub Pages — same model the Jekyll site used, no Vercel needed.
 //
-// Two deploy targets:
-//   - Preview (default): https://zarcg.github.io/salvium-site/
-//   - Production:        https://salvium.io  (set SITE_URL + SITE_BASE in CI
-//                        when ready to cut over)
+// Production is the default so canonical URLs, feeds, and sitemaps are safe
+// even when a build is run without environment variables. Set SITE_URL to a
+// local URL only when a local build needs local canonical metadata.
 //
 // The deploy.yml workflow flips between them by setting env vars before the
 // build step, so the same config produces both bundles unchanged.
-const SITE = process.env.SITE_URL ?? 'https://zarcg.github.io';
-const BASE = process.env.SITE_BASE ?? '/salvium-site';
+const SITE = process.env.SITE_URL ?? 'https://www.salvium.network';
+const BASE = process.env.SITE_BASE ?? '/';
 
 export default defineConfig({
   site: SITE,

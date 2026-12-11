@@ -5,7 +5,16 @@ export const SITE_TITLE = 'Salvium';
 export const SITE_TAGLINE = 'The Future of Private DeFi';
 export const SITE_DESCRIPTION =
   "Salvium is the industry's first Layer 1 PoW privacy blockchain that balances enhanced privacy, regulatory compatibility, and private DeFi.";
-export const SITE_URL = 'https://salvium.io';
+export const SITE_URL = import.meta.env.SITE ?? 'https://www.salvium.network';
+export const DISCORD_URL = 'https://discord.gg/kmTbGGnp2';
+export const EXPLORER_URL = 'https://explorer.salvium.network/';
+export const X_URL = 'https://x.com/SalviumNetworx';
+export const X_NAME = 'SalviumNetwork';
+export const X_HANDLE = '@SalviumNetworx';
+export const PROJECT_LEAD = {
+  name: 'TallGuy955',
+  role: 'Project Lead and Maintainer',
+} as const;
 
 // Brand colours used by the site. Mirrored in tailwind theme tokens (global.css)
 // so JS-side code (charts, canvas, etc.) can read the same values.

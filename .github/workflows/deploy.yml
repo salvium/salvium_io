@@ -4,12 +4,8 @@ name: Deploy site to GitHub Pages
 #   push to main           → deploy with the env vars in the build step below.
 #   workflow_dispatch      → manual run; inputs override the env values.
 #
-# Production cutover is a one-time edit of repository variables, not an
-# always-typed input:
-#   - Set vars.SITE_URL = "https://salvium.io"  (and vars.SITE_BASE = "")
-#     in repo Settings → Secrets and variables → Actions → Variables.
-#   - Push to main from then on deploys to production.
-# Until those vars are set, the workflow defaults to the preview values.
+# Production values are the safe defaults. Manual runs may override them for
+# an isolated preview without changing the public canonical URL configuration.
 on:
   push:
     branches: [main]
@@ -59,11 +55,10 @@ jobs:
 
       - name: Build site
         env:
-          # Resolution order: workflow_dispatch input → repo variable → preview default.
-          # Set vars.SITE_URL = "https://salvium.io" + vars.SITE_BASE = "" to
-          # flip production deploys, no per-run inputs needed.
-          SITE_URL: ${{ inputs.site_url || vars.SITE_URL || 'https://zarcg.github.io' }}
-          SITE_BASE: ${{ inputs.site_base || vars.SITE_BASE || '/salvium-site' }}
+          # Resolution order: workflow_dispatch input → repo variable →
+          # production default.
+          SITE_URL: ${{ inputs.site_url || vars.SITE_URL || 'https://www.salvium.network' }}
+          SITE_BASE: ${{ inputs.site_base || vars.SITE_BASE || '/' }}
           # GH_TOKEN gives scripts/fetch-releases.mjs the authenticated
           # 5000 req/hr quota instead of the 60/hr unauthenticated cap.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

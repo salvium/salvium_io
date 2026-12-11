@@ -5,6 +5,7 @@
 // up a data feed.
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
+import { EXPLORER_URL } from '../consts';
 import FinalCTA from '../components/home/FinalCTA.astro';
 ---
 
@@ -22,8 +23,8 @@ import FinalCTA from '../components/home/FinalCTA.astro';
         </div>
         <p class="text-white/70 leading-relaxed">
           Until then, the explorer at
-          <a href="https://explorer.salvium.io" target="_blank" rel="noopener noreferrer" class="text-[color:var(--color-teal)] hover:text-white transition-colors">
-            explorer.salvium.io
+      <a href={EXPLORER_URL} target="_blank" rel="noopener noreferrer" class="text-[color:var(--color-teal)] hover:text-white transition-colors">
+        explorer.salvium.network
           </a>
           provides live chain data. Mining-pool stats are aggregated at
           <a href="https://miningpoolstats.stream/salvium" target="_blank" rel="noopener noreferrer" class="text-[color:var(--color-teal)] hover:text-white transition-colors">
