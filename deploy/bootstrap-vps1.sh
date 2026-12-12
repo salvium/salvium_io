@@ -126,7 +126,7 @@ test -s "$WWW_SOURCE/dist/about/index.html"
 grep -q 'https://www.salvium.network' "$WWW_SOURCE/dist/index.html"
 grep -q 'https://docs.salvium.network' "$WWW_SOURCE/dist/index.html"
 grep -q 'https://explorer.salvium.network' "$WWW_SOURCE/dist/index.html"
-grep -q 'https://x.com/SalviumNetworx' "$WWW_SOURCE/dist/index.html"
+grep -q 'https://x.com/Salvium_Network' "$WWW_SOURCE/dist/index.html"
 grep -q 'https://discord.gg/kmTbGGnp2' "$WWW_SOURCE/dist/index.html"
 grep -q 'TallGuy955' "$WWW_SOURCE/dist/about/index.html"
 if grep -RqsE --binary-files=without-match --exclude='*.pdf' \

@@ -8,9 +8,9 @@ export const SITE_DESCRIPTION =
 export const SITE_URL = import.meta.env.SITE ?? 'https://www.salvium.network';
 export const DISCORD_URL = 'https://discord.gg/kmTbGGnp2';
 export const EXPLORER_URL = 'https://explorer.salvium.network/';
-export const X_URL = 'https://x.com/SalviumNetworx';
+export const X_URL = 'https://x.com/Salvium_Network';
 export const X_NAME = 'SalviumNetwork';
-export const X_HANDLE = '@SalviumNetworx';
+export const X_HANDLE = '@Salvium_Network';
 export const PROJECT_LEAD = {
   name: 'TallGuy955',
   role: 'Project Lead and Maintainer',

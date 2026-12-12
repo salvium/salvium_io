@@ -52,4 +52,4 @@ This isn’t just an incremental upgrade—it’s the point where Salvium become
 * **Report bugs** through GitHub issues or the Discord **#testnet** channel.
 * **Spread the word** – the more eyes we have, the stronger Salvium One will be.
 
-Thank you for supporting Salvium. Stay tuned on Discord and [SalviumNetwork (@SalviumNetworx)](https://x.com/SalviumNetworx) for real-time updates as we move through these final steps toward Salvium One.
+Thank you for supporting Salvium. Stay tuned on Discord and [SalviumNetwork (@Salvium_Network)](https://x.com/Salvium_Network) for real-time updates as we move through these final steps toward Salvium One.

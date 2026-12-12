@@ -19,7 +19,7 @@ test -s "$dist_dir/about/index.html"
 grep -q 'https://www.salvium.network' "$dist_dir/index.html"
 grep -q 'https://docs.salvium.network' "$dist_dir/index.html"
 grep -q 'https://explorer.salvium.network' "$dist_dir/index.html"
-grep -q 'https://x.com/SalviumNetworx' "$dist_dir/index.html"
+grep -q 'https://x.com/Salvium_Network' "$dist_dir/index.html"
 grep -q 'TallGuy955' "$dist_dir/about/index.html"
 grep -q 'https://discord.gg/kmTbGGnp2' "$dist_dir/index.html"
 if grep -RqsE --binary-files=without-match --exclude='*.pdf' \
