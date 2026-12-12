@@ -126,7 +126,7 @@ test -s "$WWW_SOURCE/dist/about/index.html"
 grep -q 'https://www.salvium.network' "$WWW_SOURCE/dist/index.html"
 grep -q 'https://docs.salvium.network' "$WWW_SOURCE/dist/index.html"
 grep -q 'https://explorer.salvium.network' "$WWW_SOURCE/dist/index.html"
-grep -q 'https://x.com/SalviumNetworx' "$WWW_SOURCE/dist/index.html"
+grep -q 'https://x.com/Salvium_Network' "$WWW_SOURCE/dist/index.html"
 grep -q 'https://discord.gg/kmTbGGnp2' "$WWW_SOURCE/dist/index.html"
 grep -q 'TallGuy955' "$WWW_SOURCE/dist/about/index.html"
 if grep -RqsE --binary-files=without-match --exclude='*.pdf' \
@@ -211,7 +211,10 @@ install -d -m 0755 /etc/letsencrypt/renewal-hooks/deploy
 cat >/etc/letsencrypt/renewal-hooks/deploy/reload-nginx <<'HOOK'
 #!/usr/bin/env bash
 set -e
-nginx -t
+if ! nginx_check="$(nginx -t 2>&1)"; then
+  printf '%s\n' "$nginx_check" >&2
+  exit 1
+fi
 systemctl reload nginx
 HOOK
 chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/reload-nginx

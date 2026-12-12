@@ -95,7 +95,7 @@ This white paper represents more than technical documentation - it's a manifesto
 **Join Our Community**:
 - Discord: [discord.gg/kmTbGGnp2](https://discord.gg/kmTbGGnp2)
 - Telegram: [t.me/salvium_official](https://t.me/salvium_official)
-- X: [SalviumNetwork (@SalviumNetworx)](https://x.com/SalviumNetworx)
+- X: [SalviumNetwork (@Salvium_Network)](https://x.com/Salvium_Network)
 
 ## The Bottom Line
 
