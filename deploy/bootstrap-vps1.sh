@@ -48,6 +48,8 @@ checkout_ref() {
     as_build_user git clone "$repo_url" "$destination"
   fi
 
+  as_build_user git -C "$destination" reset --hard HEAD
+  as_build_user git -C "$destination" clean -fdx
   as_build_user git -C "$destination" remote set-url origin "$repo_url"
   as_build_user git -C "$destination" fetch --prune --tags origin
 
@@ -60,6 +62,7 @@ checkout_ref() {
     exit 1
   fi
   as_build_user git -C "$destination" reset --hard HEAD
+  as_build_user git -C "$destination" clean -fdx
 }
 
 check_dns() {
