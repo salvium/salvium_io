@@ -62,29 +62,24 @@ const REDIRECTS = [
 ];
 
 function html(target) {
-  const safeTarget = target.replace(/"/g, '&quot;');
+  const safeTarget = target
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  const redirectScript = prefix('/js/redirect.js');
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-redirect-target="${safeTarget}">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="refresh" content="0; URL=${safeTarget}">
   <link rel="canonical" href="${safeTarget}">
   <meta name="robots" content="noindex">
   <title>Redirecting&hellip;</title>
+  <script src="${redirectScript}" defer></script>
 </head>
 <body>
   <p>Redirecting to <a href="${safeTarget}">${safeTarget}</a>&hellip;</p>
-  <script>
-    (function () {
-      var t = ${JSON.stringify(target)};
-      var qs = window.location.search || '';
-      var hash = window.location.hash || '';
-      // Only append qs/hash to internal targets — external docs URLs own
-      // their own query semantics and we don't want to leak them.
-      if (t.charAt(0) === '/') t = t + qs + hash;
-      window.location.replace(t);
-    }());
-  </script>
 </body>
 </html>
 `;

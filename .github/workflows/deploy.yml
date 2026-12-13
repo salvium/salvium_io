@@ -1,14 +1,12 @@
-name: Deploy site to GitHub Pages
+name: Build GitHub Pages preview
 
 # Triggers:
-#   push to main           → deploy with the env vars in the build step below.
-#   workflow_dispatch      → manual run; inputs override the env values.
+# This is an optional preview only. Production is deployed to VPS1, so pushes
+# do not publish a second copy of the site.
 #
 # Production values are the safe defaults. Manual runs may override them for
 # an isolated preview without changing the public canonical URL configuration.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       site_url:
@@ -85,8 +83,8 @@ jobs:
             const w = r.products?.wallet?.platforms ?? {};
             const c = r.products?.cli?.platforms ?? {};
             const any = (o) => Object.values(o).some((v) => v && v.url && v.url.includes("/releases/download/"));
-            if (!any(w) || !any(c)) {
-              console.error("releases.json contains no real download URLs"); process.exit(1);
+            if (r.products?.wallet?.version !== "v1.2.0" || r.products?.cli?.version !== "v1.2.0" || !any(w) || !any(c)) {
+              console.error("releases.json is not a complete v1.2.0 manifest"); process.exit(1);
             }
           '
           posts=$(find src/content/blog -maxdepth 1 -name '*.md' -o -name '*.mdx' | wc -l)

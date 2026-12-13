@@ -295,7 +295,7 @@ export const TOOLS_CONTENT = {
       name: 'Salvium Explorer',
       desc: 'Real-time blockchain explorer for blocks, transactions, and network statistics.',
       cta: 'Open Explorer',
-      href: 'https://explorer.salvium.tools',
+      href: 'https://explorer.salvium.network',
     },
     {
       name: 'Salvium Vault',

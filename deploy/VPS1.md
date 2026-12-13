@@ -22,24 +22,16 @@ The existing `explorer` record remains unchanged.
 
 ## First installation or complete update
 
-The installer pulls clean Git revisions, builds both static sites, publishes
-timestamped releases, backs up Nginx, obtains one certificate for the root,
-`www`, and `docs` names, and verifies both HTTPS sites. It is safe to rerun.
-
-The selected refs must exist on GitHub. From the development computer, run:
-
-```bash
-cd /home/jonathan/data3/programming/salvium-repos/salvium_io
-ssh root@179.66.135.211 \
-  'WWW_REF=vps1-refresh DOCS_REF=network-domain-refresh bash -s' \
-  < deploy/bootstrap-vps1.sh
-```
-
-After both changes are merged to `main`, the shorter command is:
+The installer pulls clean Git revisions and builds both static sites as the
+locked `salvium-web` service account. It publishes timestamped releases,
+backs up Nginx, obtains one certificate for the root, `www`, and `docs` names,
+and verifies both HTTPS sites. It is safe to rerun. From the development
+computer, run:
 
 ```bash
+cd salvium_io
 ssh root@179.66.135.211 'bash -s' \
-  < /home/jonathan/data3/programming/salvium-repos/salvium_io/deploy/bootstrap-vps1.sh
+  < deploy/bootstrap-vps1.sh
 ```
 
 Set `LETSENCRYPT_EMAIL` in the remote command if certificate notices should go
@@ -47,8 +39,9 @@ to an email address. Without it, Certbot registers without email.
 
 ## Website-only content update
 
-After the first installation, the local website-only release helper remains
-available:
+The first installation creates a key-only `salvium-deploy` account. It can
+write only to the website staging directory and may run only the root-owned
+website publisher through `sudo`. Subsequent website-only updates use it:
 
 ```bash
 ./deploy/deploy-vps1.sh
@@ -56,7 +49,7 @@ available:
 
 It builds production output locally and atomically updates only
 `/var/www/www.salvium.network`. It does not access the documentation or
-explorer web roots.
+explorer web roots, and it does not permit general root commands.
 
 `meta-generator.salvium.network` and `demo.salvium.network` are separate tools,
 not virtual hosts installed by this website script. Their DNS and application

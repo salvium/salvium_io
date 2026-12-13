@@ -17,6 +17,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const OUT = path.resolve('src/data/releases.json');
+const REQUIRED_RELEASE_TAG = process.env.SALVIUM_RELEASE_TAG || 'v1.2.0';
 
 // Filename patterns per OS, in priority order — first match wins. Carries
 // the same priority logic from the React rewrite audit so a Linux ARM64
@@ -38,7 +39,8 @@ const REPOS = [
 ];
 
 async function fetchRelease(owner, repo) {
-  const url = `https://api.github.com/repos/${owner}/${repo}/releases/latest`;
+  const tag = encodeURIComponent(REQUIRED_RELEASE_TAG);
+  const url = `https://api.github.com/repos/${owner}/${repo}/releases/tags/${tag}`;
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'salvium-site-build' };
   // GitHub gives 5000 req/hr authenticated, 60 unauthenticated — even one
   // GH_TOKEN bumps us into the safe band. Workflows already set this for
@@ -90,6 +92,9 @@ let anyFailed = false;
 for (const { key, owner, repo, patterns, fallbackUrl } of REPOS) {
   try {
     const release = await fetchRelease(owner, repo);
+    if (release.tag_name !== REQUIRED_RELEASE_TAG) {
+      throw new Error(`expected ${REQUIRED_RELEASE_TAG}, received ${release.tag_name}`);
+    }
     const product = {
       version: release.tag_name,
       releasedAt: release.published_at,
@@ -104,7 +109,7 @@ for (const { key, owner, repo, patterns, fallbackUrl } of REPOS) {
   } catch (err) {
     anyFailed = true;
     console.warn(`fetch-releases: ${owner}/${repo} failed: ${err.message}`);
-    if (existing.products?.[key]) {
+    if (existing.products?.[key]?.version === REQUIRED_RELEASE_TAG) {
       console.warn(`fetch-releases: ${owner}/${repo} reusing previous release data from disk`);
       result.products[key] = existing.products[key];
     } else {
@@ -123,6 +128,10 @@ await mkdir(path.dirname(OUT), { recursive: true });
 await writeFile(OUT, JSON.stringify(result, null, 2) + '\n', 'utf8');
 console.log(`fetch-releases: wrote → ${path.relative(process.cwd(), OUT)}`);
 
-// Don't fail the build on partial fetch failure — fallback data lets the
-// site still ship; CI smoke check will catch a fully empty manifest.
-if (anyFailed) process.exitCode = 0;
+// A transient API failure may reuse an already-verified manifest for the
+// required release. Refuse to build when that exact release is unavailable,
+// because silently publishing stale download links is worse than a stopped
+// deployment.
+if (anyFailed && Object.values(result.products).some((product) => product.version !== REQUIRED_RELEASE_TAG)) {
+  process.exitCode = 1;
+}

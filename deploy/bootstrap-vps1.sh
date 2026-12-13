@@ -15,6 +15,8 @@ WWW_REF="${WWW_REF:-main}"
 DOCS_REPO_URL="${DOCS_REPO_URL:-https://github.com/salvium/salvium_docs.git}"
 DOCS_REF="${DOCS_REF:-main}"
 SOURCE_ROOT="${SOURCE_ROOT:-/opt/salvium-web}"
+BUILD_USER="${BUILD_USER:-salvium-web}"
+DEPLOY_USER="${DEPLOY_USER:-salvium-deploy}"
 WWW_SOURCE="$SOURCE_ROOT/www"
 DOCS_SOURCE="$SOURCE_ROOT/docs"
 DOCS_VENV="$SOURCE_ROOT/docs-venv"
@@ -25,9 +27,14 @@ CERT_NAME=www.salvium.network
 PUBLIC_IP="${PUBLIC_IP:-}"
 RELEASE_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 NGINX_BACKUP="/root/nginx-before-salvium-$RELEASE_ID.tar.gz"
+DOCS_LOCK="$WWW_SOURCE/deploy/docs-requirements.lock"
 
 log() {
   printf '\n[%s] %s\n' "$(date -u +%H:%M:%S)" "$*"
+}
+
+as_build_user() {
+  runuser -u "$BUILD_USER" -- env HOME="$SOURCE_ROOT" "$@"
 }
 
 checkout_ref() {
@@ -36,21 +43,21 @@ checkout_ref() {
   local destination=$3
 
   if [[ ! -d "$destination/.git" ]]; then
-    git clone "$repo_url" "$destination"
+    as_build_user git clone "$repo_url" "$destination"
   fi
 
-  git -C "$destination" remote set-url origin "$repo_url"
-  git -C "$destination" fetch --prune --tags origin
+  as_build_user git -C "$destination" remote set-url origin "$repo_url"
+  as_build_user git -C "$destination" fetch --prune --tags origin
 
-  if git -C "$destination" rev-parse --verify --quiet "origin/$ref^{commit}" >/dev/null; then
-    git -C "$destination" checkout --detach "origin/$ref"
-  elif git -C "$destination" rev-parse --verify --quiet "$ref^{commit}" >/dev/null; then
-    git -C "$destination" checkout --detach "$ref"
+  if as_build_user git -C "$destination" rev-parse --verify --quiet "origin/$ref^{commit}" >/dev/null; then
+    as_build_user git -C "$destination" checkout --detach "origin/$ref"
+  elif as_build_user git -C "$destination" rev-parse --verify --quiet "$ref^{commit}" >/dev/null; then
+    as_build_user git -C "$destination" checkout --detach "$ref"
   else
     printf 'Git ref %s was not found in %s\n' "$ref" "$repo_url" >&2
     exit 1
   fi
-  git -C "$destination" reset --hard HEAD
+  as_build_user git -C "$destination" reset --hard HEAD
 }
 
 check_dns() {
@@ -95,32 +102,60 @@ prune_releases() {
 log 'Installing required packages'
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y ca-certificates curl git nginx certbot python3-venv rsync
+apt-get install -y ca-certificates curl git nginx certbot nodejs python3-venv rsync sudo
 
 if [[ -z "$PUBLIC_IP" ]]; then
   PUBLIC_IP="$(curl -4fsS https://api.ipify.org)"
 fi
 
-node_major=0
-if command -v node >/dev/null 2>&1; then
-  node_major="$(node -p 'Number(process.versions.node.split(".")[0])')"
+node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major > 22 || (major === 22 && minor >= 12) ? 0 : 1)' || {
+  printf 'Node.js 22.12 or newer is required; install it from a trusted OS package repository.\n' >&2
+  exit 1
+}
+
+if ! getent group "$BUILD_USER" >/dev/null; then
+  groupadd --system "$BUILD_USER"
 fi
-if (( node_major < 22 )); then
-  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-  apt-get install -y nodejs
+if ! id -u "$BUILD_USER" >/dev/null 2>&1; then
+  useradd --system --gid "$BUILD_USER" --home-dir "$SOURCE_ROOT" --shell /usr/sbin/nologin "$BUILD_USER"
+fi
+install -d -o "$BUILD_USER" -g "$BUILD_USER" -m 0750 "$SOURCE_ROOT"
+chown -R "$BUILD_USER:$BUILD_USER" "$SOURCE_ROOT"
+
+if ! id -u "$DEPLOY_USER" >/dev/null 2>&1; then
+  useradd --create-home --shell /bin/bash "$DEPLOY_USER"
+fi
+passwd --lock "$DEPLOY_USER" >/dev/null 2>&1 || true
+install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 0750 "/var/lib/$DEPLOY_USER/www"
+install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 0700 "/home/$DEPLOY_USER/.ssh"
+if [[ -s /root/.ssh/authorized_keys ]]; then
+  awk '$1 ~ /^(ssh-ed25519|ssh-rsa|ecdsa-)/ {print}' /root/.ssh/authorized_keys \
+    >"/home/$DEPLOY_USER/.ssh/authorized_keys"
+  chown "$DEPLOY_USER:$DEPLOY_USER" "/home/$DEPLOY_USER/.ssh/authorized_keys"
+  chmod 0600 "/home/$DEPLOY_USER/.ssh/authorized_keys"
 fi
 
-install -d -m 0755 "$SOURCE_ROOT" "$WWW_ROOT/releases" "$DOCS_ROOT/releases" "$ACME_ROOT"
+install -d -m 0755 "$WWW_ROOT/releases" "$DOCS_ROOT/releases" "$ACME_ROOT"
 
 log "Pulling website ref $WWW_REF"
 checkout_ref "$WWW_REPO_URL" "$WWW_REF" "$WWW_SOURCE"
 
+log 'Installing the restricted website publisher'
+install -m 0755 "$WWW_SOURCE/deploy/publish-salvium-website" \
+  /usr/local/sbin/publish-salvium-website
+printf '%s\n' \
+  "$DEPLOY_USER ALL=(root) NOPASSWD: /usr/local/sbin/publish-salvium-website" \
+  >/etc/sudoers.d/salvium-website-deploy
+chmod 0440 /etc/sudoers.d/salvium-website-deploy
+visudo -cf /etc/sudoers.d/salvium-website-deploy >/dev/null
+
 log 'Building www.salvium.network'
-(
-  cd "$WWW_SOURCE"
-  npm ci
+as_build_user bash -c '
+  set -euo pipefail
+  cd "$1"
+  npm ci --ignore-scripts=false
   SITE_URL=https://www.salvium.network SITE_BASE=/ ASTRO_TELEMETRY_DISABLED=1 npm run build
-)
+' _ "$WWW_SOURCE"
 test -s "$WWW_SOURCE/dist/index.html"
 test -s "$WWW_SOURCE/dist/about/index.html"
 grep -q 'https://www.salvium.network' "$WWW_SOURCE/dist/index.html"
@@ -129,8 +164,14 @@ grep -q 'https://explorer.salvium.network' "$WWW_SOURCE/dist/index.html"
 grep -q 'https://x.com/Salvium_Network' "$WWW_SOURCE/dist/index.html"
 grep -q 'https://discord.gg/kmTbGGnp2' "$WWW_SOURCE/dist/index.html"
 grep -q 'TallGuy955' "$WWW_SOURCE/dist/about/index.html"
+grep -Rqs --binary-files=without-match 'v1.2.0' "$WWW_SOURCE/dist"
+as_build_user node -e '
+  const fs = require("node:fs");
+  const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+  if (data.products?.wallet?.version !== "v1.2.0" || data.products?.cli?.version !== "v1.2.0") process.exit(1);
+' "$WWW_SOURCE/src/data/releases.json"
 if grep -RqsE --binary-files=without-match --exclude='*.pdf' \
-  'P3rrAjkyYs|YJmdGcdtDt|x\.com/salvium_io|([a-z0-9-]+\.)?salvium\.io|salvium\.github\.io|localhost:4321' \
+  'P3rrAjkyYs|YJmdGcdtDt|x\.com/salvium_io|([a-z0-9-]+\.)?salvium\.io|salvium\.github\.io|localhost:4321|fonts\.googleapis\.com|fonts\.gstatic\.com' \
   "$WWW_SOURCE/dist"; then
   printf 'The website build still contains retired domains or settings.\n' >&2
   exit 1
@@ -138,19 +179,22 @@ fi
 
 log "Pulling documentation ref $DOCS_REF"
 checkout_ref "$DOCS_REPO_URL" "$DOCS_REF" "$DOCS_SOURCE"
-python3 -m venv "$DOCS_VENV"
-"$DOCS_VENV/bin/pip" install --disable-pip-version-check -r "$DOCS_SOURCE/requirements.txt"
+test -s "$DOCS_LOCK"
+as_build_user python3 -m venv --clear "$DOCS_VENV"
+as_build_user "$DOCS_VENV/bin/pip" install \
+  --disable-pip-version-check --require-hashes -r "$DOCS_LOCK"
 
 log 'Building docs.salvium.network'
-(
-  cd "$DOCS_SOURCE"
-  NO_MKDOCS_2_WARNING=1 "$DOCS_VENV/bin/mkdocs" build --strict
-)
+as_build_user bash -c '
+  set -euo pipefail
+  cd "$1"
+  NO_MKDOCS_2_WARNING=1 "$2/bin/mkdocs" build --strict
+' _ "$DOCS_SOURCE" "$DOCS_VENV"
 test -s "$DOCS_SOURCE/site/index.html"
 grep -q 'docs.salvium.network' "$DOCS_SOURCE/site/sitemap.xml"
 grep -Rqs 'TallGuy955' "$DOCS_SOURCE/site"
 grep -q 'docs.salvium.network' "$DOCS_SOURCE/site/CNAME"
-grep -Rqs 'https://x.com/SalviumNetworx' "$DOCS_SOURCE/site"
+grep -Rqs 'https://x.com/Salvium_Network' "$DOCS_SOURCE/site"
 if grep -RqsE --binary-files=without-match --exclude='*.pdf' \
   'x\.com/salvium_io|([a-z0-9-]+\.)?salvium\.io|salvium\.github\.io|discord\.gg/(salvium|gvbyNQQ86p)' \
   "$DOCS_SOURCE/site"; then

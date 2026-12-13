@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dist_dir="$repo_root/dist"
-vps_host="${VPS_HOST:-root@179.66.135.211}"
-site_root="/var/www/www.salvium.network"
-release_id="$(date -u +%Y%m%dT%H%M%SZ)"
-remote_release="$site_root/releases/$release_id"
+vps_host="${VPS_HOST:-salvium-deploy@179.66.135.211}"
+staging_root=/var/lib/salvium-deploy/www
+release_id="$(date -u +%Y%m%dT%H%M%SZ)-$(git -C "$repo_root" rev-parse --short=12 HEAD)"
 
-(cd "$repo_root" && \
+(
+  cd "$repo_root"
+  corepack npm ci --ignore-scripts=false
   SITE_URL=https://www.salvium.network \
-  SITE_BASE=/ \
-  ASTRO_TELEMETRY_DISABLED=1 \
-  corepack npm run build)
+    SITE_BASE=/ \
+    ASTRO_TELEMETRY_DISABLED=1 \
+    corepack npm run build
+)
 
 test -s "$dist_dir/index.html"
 test -s "$dist_dir/about/index.html"
@@ -22,23 +24,23 @@ grep -q 'https://explorer.salvium.network' "$dist_dir/index.html"
 grep -q 'https://x.com/Salvium_Network' "$dist_dir/index.html"
 grep -q 'TallGuy955' "$dist_dir/about/index.html"
 grep -q 'https://discord.gg/kmTbGGnp2' "$dist_dir/index.html"
+grep -Rqs --binary-files=without-match 'v1.2.0' "$dist_dir"
+node -e '
+  const fs = require("node:fs");
+  const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+  if (data.products?.wallet?.version !== "v1.2.0" || data.products?.cli?.version !== "v1.2.0") process.exit(1);
+' "$repo_root/src/data/releases.json"
 if grep -RqsE --binary-files=without-match --exclude='*.pdf' \
-  'P3rrAjkyYs|YJmdGcdtDt|x\.com/salvium_io|([a-z0-9-]+\.)?salvium\.io|salvium\.github\.io|localhost:4321' \
+  'P3rrAjkyYs|YJmdGcdtDt|x\.com/salvium_io|([a-z0-9-]+\.)?salvium\.io|salvium\.github\.io|localhost:4321|fonts\.googleapis\.com|fonts\.gstatic\.com' \
   "$dist_dir"; then
-  printf 'Old website settings remain in dist; refusing deployment.\n' >&2
+  printf 'Retired website settings remain in dist; refusing deployment.\n' >&2
   exit 1
 fi
 
-ssh "$vps_host" "install -d -m 0755 '$site_root/releases' '$remote_release'"
-rsync --archive --delete --delay-updates "$dist_dir/" "$vps_host:$remote_release/"
-ssh "$vps_host" "
-  test -s '$remote_release/index.html'
-  ln -sfn '$remote_release' '$site_root/current.new'
-  mv -Tf '$site_root/current.new' '$site_root/current'
-  nginx -t
-  systemctl reload nginx
-  find '$site_root/releases' -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\\n' \
-    | sort -nr | tail -n +6 | cut -d' ' -f2- | xargs -r rm -rf --
-"
+ssh "$vps_host" \
+  "set -e; umask 027; rm -rf '$staging_root/current'; install -d -m 0750 '$staging_root/current'"
+rsync --archive --delete --delay-updates "$dist_dir/" "$vps_host:$staging_root/current/"
+printf '%s\n' "$release_id" | ssh "$vps_host" "cat >'$staging_root/.release-id'"
+ssh "$vps_host" 'sudo -n /usr/local/sbin/publish-salvium-website'
 
-printf 'Deployed %s to %s\n' "$release_id" "$vps_host"
+printf 'Deployed %s through %s\n' "$release_id" "$vps_host"
