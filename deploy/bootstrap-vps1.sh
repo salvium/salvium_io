@@ -68,7 +68,7 @@ checkout_ref() {
 check_dns() {
   local host=$1
   local resolved
-  resolved="$(getent ahostsv4 "$host" | awk '$3 == "STREAM" {print $1}' | sort -u)"
+  resolved="$(getent ahostsv4 "$host" | awk '$2 == "STREAM" {print $1}' | sort -u)"
   if ! grep -Fxq "$PUBLIC_IP" <<<"$resolved"; then
     printf '%s must resolve to VPS1 IPv4 %s before TLS setup. Current IPv4: %s\n' \
       "$host" "$PUBLIC_IP" "${resolved:-none}" >&2
