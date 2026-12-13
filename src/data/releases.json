@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-12T14:39:29.112Z",
+  "generatedAt": "2026-12-13T22:26:01.372Z",
   "products": {
     "wallet": {
       "version": "v1.1.3c",
@@ -27,27 +27,27 @@
       }
     },
     "cli": {
-      "version": "v1.1.3c",
-      "releasedAt": "2026-07-02T11:41:42Z",
-      "releaseUrl": "https://github.com/salvium/salvium/releases/tag/v1.1.3c",
+      "version": "v1.2.0",
+      "releasedAt": "2026-12-13T03:02:36Z",
+      "releaseUrl": "https://github.com/salvium/salvium/releases/tag/v1.2.0",
       "platforms": {
         "windows": {
-          "name": "salvium-v1.1.3c-win64.zip",
-          "url": "https://github.com/salvium/salvium/releases/download/v1.1.3c/salvium-v1.1.3c-win64.zip",
-          "sha256": "861b492d8b0868a5b85c18c12785331c7f67709841ba95548b0a1209037910f2",
-          "size": 30923227
+          "name": "salvium-v1.2.0-win64.zip",
+          "url": "https://github.com/salvium/salvium/releases/download/v1.2.0/salvium-v1.2.0-win64.zip",
+          "sha256": "89114394762b3dc029f0fcfa6efe994d6ca9dfdb07926d83c974667cf4f754ef",
+          "size": 30117901
         },
         "macos": {
-          "name": "salvium-v1.1.3c-macos-aarch64.zip",
-          "url": "https://github.com/salvium/salvium/releases/download/v1.1.3c/salvium-v1.1.3c-macos-aarch64.zip",
-          "sha256": "1818b8dce98d4559c07b3ca57222dfafc472cefde9b5a15275e9f5f641c6bdf8",
-          "size": 25132647
+          "name": "salvium-v1.2.0-macos-aarch64.zip",
+          "url": "https://github.com/salvium/salvium/releases/download/v1.2.0/salvium-v1.2.0-macos-aarch64.zip",
+          "sha256": "26d7a5e81c2c664194dda28ef13f69f5aae2345b67683ffd948f240b245cdc4d",
+          "size": 24613900
         },
         "linux": {
-          "name": "salvium-v1.1.3c-ubuntu22.04-linux-x86_64.zip",
-          "url": "https://github.com/salvium/salvium/releases/download/v1.1.3c/salvium-v1.1.3c-ubuntu22.04-linux-x86_64.zip",
-          "sha256": "03aa7709728eed037c091a4c54d4e0f21dd149d465f73ee8a1caab72c62b585a",
-          "size": 31824724
+          "name": "salvium-v1.2.0-ubuntu22.04-linux-x86_64.zip",
+          "url": "https://github.com/salvium/salvium/releases/download/v1.2.0/salvium-v1.2.0-ubuntu22.04-linux-x86_64.zip",
+          "sha256": "00a5b280d615500e11d4103b2c4de44e49ce5217f67209be2d16a1dc650d71a1",
+          "size": 31220179
         }
       }
     }

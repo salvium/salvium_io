@@ -17,7 +17,11 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const OUT = path.resolve('src/data/releases.json');
-const REQUIRED_RELEASE_TAG = process.env.SALVIUM_RELEASE_TAG || 'v1.2.0';
+const DEFAULT_RELEASE_TAG = process.env.SALVIUM_RELEASE_TAG || 'v1.2.0';
+const RELEASE_TAGS = {
+  wallet: process.env.SALVIUM_GUI_RELEASE_TAG || DEFAULT_RELEASE_TAG,
+  cli: process.env.SALVIUM_CLI_RELEASE_TAG || DEFAULT_RELEASE_TAG,
+};
 
 // Filename patterns per OS, in priority order — first match wins. Carries
 // the same priority logic from the React rewrite audit so a Linux ARM64
@@ -38,8 +42,8 @@ const REPOS = [
   { key: 'cli',    owner: 'salvium', repo: 'salvium',     patterns: CLI_PATTERNS,    fallbackUrl: 'https://github.com/salvium/salvium/releases/latest' },
 ];
 
-async function fetchRelease(owner, repo) {
-  const tag = encodeURIComponent(REQUIRED_RELEASE_TAG);
+async function fetchRelease(owner, repo, requiredTag) {
+  const tag = encodeURIComponent(requiredTag);
   const url = `https://api.github.com/repos/${owner}/${repo}/releases/tags/${tag}`;
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'salvium-site-build' };
   // GitHub gives 5000 req/hr authenticated, 60 unauthenticated — even one
@@ -90,10 +94,11 @@ const result = { generatedAt: new Date().toISOString(), products: {} };
 
 let anyFailed = false;
 for (const { key, owner, repo, patterns, fallbackUrl } of REPOS) {
+  const requiredTag = RELEASE_TAGS[key];
   try {
-    const release = await fetchRelease(owner, repo);
-    if (release.tag_name !== REQUIRED_RELEASE_TAG) {
-      throw new Error(`expected ${REQUIRED_RELEASE_TAG}, received ${release.tag_name}`);
+    const release = await fetchRelease(owner, repo, requiredTag);
+    if (release.tag_name !== requiredTag) {
+      throw new Error(`expected ${requiredTag}, received ${release.tag_name}`);
     }
     const product = {
       version: release.tag_name,
@@ -109,7 +114,7 @@ for (const { key, owner, repo, patterns, fallbackUrl } of REPOS) {
   } catch (err) {
     anyFailed = true;
     console.warn(`fetch-releases: ${owner}/${repo} failed: ${err.message}`);
-    if (existing.products?.[key]?.version === REQUIRED_RELEASE_TAG) {
+    if (existing.products?.[key]?.version === requiredTag) {
       console.warn(`fetch-releases: ${owner}/${repo} reusing previous release data from disk`);
       result.products[key] = existing.products[key];
     } else {
@@ -132,6 +137,6 @@ console.log(`fetch-releases: wrote → ${path.relative(process.cwd(), OUT)}`);
 // required release. Refuse to build when that exact release is unavailable,
 // because silently publishing stale download links is worse than a stopped
 // deployment.
-if (anyFailed && Object.values(result.products).some((product) => product.version !== REQUIRED_RELEASE_TAG)) {
+if (anyFailed && Object.entries(result.products).some(([key, product]) => product.version !== RELEASE_TAGS[key])) {
   process.exitCode = 1;
 }

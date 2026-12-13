@@ -28,6 +28,8 @@ PUBLIC_IP="${PUBLIC_IP:-}"
 RELEASE_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 NGINX_BACKUP="/root/nginx-before-salvium-$RELEASE_ID.tar.gz"
 DOCS_LOCK="$WWW_SOURCE/deploy/docs-requirements.lock"
+SALVIUM_GUI_RELEASE_TAG="${SALVIUM_GUI_RELEASE_TAG:-v1.2.0}"
+SALVIUM_CLI_RELEASE_TAG="${SALVIUM_CLI_RELEASE_TAG:-v1.2.0}"
 
 log() {
   printf '\n[%s] %s\n' "$(date -u +%H:%M:%S)" "$*"
@@ -154,8 +156,9 @@ as_build_user bash -c '
   set -euo pipefail
   cd "$1"
   npm ci --ignore-scripts=false
-  SITE_URL=https://www.salvium.network SITE_BASE=/ ASTRO_TELEMETRY_DISABLED=1 npm run build
-' _ "$WWW_SOURCE"
+  SITE_URL=https://www.salvium.network SITE_BASE=/ ASTRO_TELEMETRY_DISABLED=1 \
+    SALVIUM_GUI_RELEASE_TAG="$2" SALVIUM_CLI_RELEASE_TAG="$3" npm run build
+' _ "$WWW_SOURCE" "$SALVIUM_GUI_RELEASE_TAG" "$SALVIUM_CLI_RELEASE_TAG"
 test -s "$WWW_SOURCE/dist/index.html"
 test -s "$WWW_SOURCE/dist/about/index.html"
 grep -q 'https://www.salvium.network' "$WWW_SOURCE/dist/index.html"
@@ -168,8 +171,8 @@ grep -Rqs --binary-files=without-match 'v1.2.0' "$WWW_SOURCE/dist"
 as_build_user node -e '
   const fs = require("node:fs");
   const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-  if (data.products?.wallet?.version !== "v1.2.0" || data.products?.cli?.version !== "v1.2.0") process.exit(1);
-' "$WWW_SOURCE/src/data/releases.json"
+  if (data.products?.wallet?.version !== process.argv[2] || data.products?.cli?.version !== process.argv[3]) process.exit(1);
+' "$WWW_SOURCE/src/data/releases.json" "$SALVIUM_GUI_RELEASE_TAG" "$SALVIUM_CLI_RELEASE_TAG"
 if grep -RqsE --binary-files=without-match --exclude='*.pdf' \
   'P3rrAjkyYs|YJmdGcdtDt|x\.com/salvium_io|([a-z0-9-]+\.)?salvium\.io|salvium\.github\.io|localhost:4321|fonts\.googleapis\.com|fonts\.gstatic\.com' \
   "$WWW_SOURCE/dist"; then
