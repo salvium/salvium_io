@@ -212,8 +212,10 @@ log 'Publishing atomic releases'
 WWW_RELEASE="$WWW_ROOT/releases/$RELEASE_ID"
 DOCS_RELEASE="$DOCS_ROOT/releases/$RELEASE_ID"
 install -d -m 0755 "$WWW_RELEASE" "$DOCS_RELEASE"
-rsync -a --delete "$WWW_SOURCE/dist/" "$WWW_RELEASE/"
-rsync -a --delete "$DOCS_SOURCE/site/" "$DOCS_RELEASE/"
+rsync -a --delete --chown=root:root --chmod=D0755,F0644 \
+  "$WWW_SOURCE/dist/" "$WWW_RELEASE/"
+rsync -a --delete --chown=root:root --chmod=D0755,F0644 \
+  "$DOCS_SOURCE/site/" "$DOCS_RELEASE/"
 ln -sfn "$WWW_RELEASE" "$WWW_ROOT/current.new"
 mv -Tf "$WWW_ROOT/current.new" "$WWW_ROOT/current"
 ln -sfn "$DOCS_RELEASE" "$DOCS_ROOT/current.new"
