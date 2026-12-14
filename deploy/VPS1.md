@@ -51,6 +51,21 @@ It builds production output locally and atomically updates only
 `/var/www/www.salvium.network`. It does not access the documentation or
 explorer web roots, and it does not permit general root commands.
 
+## Documentation-only content update
+
+The documentation repository has an equivalent locked deployment path. It
+builds with hash-pinned Python packages, validates the generated site, moves
+the staged files into a root-only quarantine directory, and publishes a
+root-owned release atomically:
+
+```bash
+cd ../salvium_docs
+./deploy/deploy-vps1.sh
+```
+
+The deployment account accepts public-key authentication only and cannot use
+SSH forwarding, a TTY, or either publisher for arbitrary root commands.
+
 `meta-generator.salvium.network` and `demo.salvium.network` are separate tools,
 not virtual hosts installed by this website script. Their DNS and application
 sources must be provisioned separately before they are advertised as live.

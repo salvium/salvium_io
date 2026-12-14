@@ -1,26 +1,56 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+umask 022
+
 staging_root=/var/lib/salvium-deploy/www
 source_dir="$staging_root/current"
 release_file="$staging_root/.release-id"
+quarantine_root=/var/lib/salvium-publish/www
 site_root=/var/www/www.salvium.network
 
-release_id="$(cat "$release_file")"
+test -f "$release_file"
+test ! -L "$release_file"
+release_id="$(head -c 100 "$release_file")"
 if [[ ! "$release_id" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7,40}$ ]]; then
   printf 'Invalid release identifier.\n' >&2
   exit 1
 fi
 
+install -d -o root -g root -m 0700 "$quarantine_root"
+quarantine="$quarantine_root/$release_id-$$"
 test -d "$source_dir"
-test -s "$source_dir/index.html"
-test -s "$source_dir/about/index.html"
-grep -Rqs --binary-files=without-match 'v1.2.0' "$source_dir"
+test ! -L "$source_dir"
+mv -T "$source_dir" "$quarantine"
+rm -f -- "$release_file"
+cleanup() { rm -rf -- "$quarantine"; }
+trap cleanup EXIT
+test -d "$quarantine"
+test ! -L "$quarantine"
 
-unexpected="$(find -P "$source_dir" -xdev -mindepth 1 \
+test -s "$quarantine/index.html"
+test -s "$quarantine/about/index.html"
+grep -Rqs --binary-files=without-match 'v1.2.0' "$quarantine"
+
+unexpected="$(find -P "$quarantine" -xdev -mindepth 1 \
   ! -type f ! -type d -print -quit)"
 if [[ -n "$unexpected" ]]; then
   printf 'Staged content contains an unsupported file type.\n' >&2
+  exit 1
+fi
+
+file_count="$(find "$quarantine" -xdev -type f -printf . | wc -c)"
+byte_count="$(du -sb "$quarantine" | awk '{print $1}')"
+if (( file_count > 10000 || byte_count > 500000000 )); then
+  printf 'Staged website exceeds publication limits.\n' >&2
+  exit 1
+fi
+
+if find "$quarantine" -xdev -type f \( \
+  -name '.env*' -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.pfx' \
+  \) -print -quit | grep -q .; then
+  printf 'Staged website contains a sensitive filename.\n' >&2
   exit 1
 fi
 
@@ -33,14 +63,16 @@ fi
 
 install -d -m 0755 "$release_root" "$release_dir"
 rsync -a --delete --chown=root:root --chmod=D0755,F0644 \
-  "$source_dir/" "$release_dir/"
+  "$quarantine/" "$release_dir/"
 
 test -s "$release_dir/index.html"
 nginx -t
 previous="$(readlink -f "$site_root/current" 2>/dev/null || true)"
 ln -sfn "$release_dir" "$site_root/current.new"
 mv -Tf "$site_root/current.new" "$site_root/current"
-if ! systemctl reload nginx; then
+if ! systemctl reload nginx || \
+   ! curl --noproxy '*' -fsS --resolve 'www.salvium.network:443:127.0.0.1' \
+      https://www.salvium.network/ >/dev/null; then
   if [[ -n "$previous" && -d "$previous" ]]; then
     ln -sfn "$previous" "$site_root/current.rollback"
     mv -Tf "$site_root/current.rollback" "$site_root/current"
@@ -57,6 +89,4 @@ find "$release_root" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' \
       [[ -n "$old_release" ]] && rm -rf -- "$old_release"
     done
 
-rm -rf -- "$source_dir"
-rm -f -- "$release_file"
 printf 'Published website release %s.\n' "$release_id"

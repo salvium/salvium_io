@@ -27,7 +27,7 @@ CERT_NAME=www.salvium.network
 PUBLIC_IP="${PUBLIC_IP:-}"
 RELEASE_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 NGINX_BACKUP="/root/nginx-before-salvium-$RELEASE_ID.tar.gz"
-DOCS_LOCK="$WWW_SOURCE/deploy/docs-requirements.lock"
+DOCS_LOCK="$DOCS_SOURCE/requirements.lock"
 SALVIUM_GUI_RELEASE_TAG="${SALVIUM_GUI_RELEASE_TAG:-v1.2.0}"
 SALVIUM_CLI_RELEASE_TAG="${SALVIUM_CLI_RELEASE_TAG:-v1.2.0}"
 
@@ -131,7 +131,10 @@ if ! id -u "$DEPLOY_USER" >/dev/null 2>&1; then
   useradd --create-home --shell /bin/bash "$DEPLOY_USER"
 fi
 passwd --lock "$DEPLOY_USER" >/dev/null 2>&1 || true
-install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 0750 "/var/lib/$DEPLOY_USER/www"
+install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 0750 \
+  "/var/lib/$DEPLOY_USER/www" "/var/lib/$DEPLOY_USER/docs"
+install -d -o root -g root -m 0700 \
+  /var/lib/salvium-publish/www /var/lib/salvium-publish/docs
 install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 0700 "/home/$DEPLOY_USER/.ssh"
 if [[ -s /root/.ssh/authorized_keys ]]; then
   awk '$1 ~ /^(ssh-ed25519|ssh-rsa|ecdsa-)/ {print}' /root/.ssh/authorized_keys \
@@ -139,6 +142,21 @@ if [[ -s /root/.ssh/authorized_keys ]]; then
   chown "$DEPLOY_USER:$DEPLOY_USER" "/home/$DEPLOY_USER/.ssh/authorized_keys"
   chmod 0600 "/home/$DEPLOY_USER/.ssh/authorized_keys"
 fi
+
+cat >/etc/ssh/sshd_config.d/70-salvium-deploy.conf <<EOF
+Match User $DEPLOY_USER
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    AuthenticationMethods publickey
+    AllowAgentForwarding no
+    AllowTcpForwarding no
+    X11Forwarding no
+    PermitTunnel no
+    PermitTTY no
+    PermitUserRC no
+EOF
+sshd -t
+systemctl reload ssh
 
 install -d -m 0755 "$WWW_ROOT/releases" "$DOCS_ROOT/releases" "$ACME_ROOT"
 
@@ -186,6 +204,16 @@ fi
 log "Pulling documentation ref $DOCS_REF"
 checkout_ref "$DOCS_REPO_URL" "$DOCS_REF" "$DOCS_SOURCE"
 test -s "$DOCS_LOCK"
+
+log 'Installing the restricted documentation publisher'
+install -m 0755 "$DOCS_SOURCE/deploy/publish-salvium-docs" \
+  /usr/local/sbin/publish-salvium-docs
+printf '%s\n' \
+  "$DEPLOY_USER ALL=(root) NOPASSWD: /usr/local/sbin/publish-salvium-docs" \
+  >/etc/sudoers.d/salvium-docs-deploy
+chmod 0440 /etc/sudoers.d/salvium-docs-deploy
+visudo -cf /etc/sudoers.d/salvium-docs-deploy >/dev/null
+
 as_build_user python3 -m venv --clear "$DOCS_VENV"
 as_build_user "$DOCS_VENV/bin/pip" install \
   --disable-pip-version-check --require-hashes -r "$DOCS_LOCK"
@@ -235,6 +263,8 @@ install -m 0644 "$WWW_SOURCE/deploy/nginx/www.salvium.network.bootstrap.conf" \
   /etc/nginx/sites-available/www.salvium.network
 install -m 0644 "$WWW_SOURCE/deploy/nginx/docs.salvium.network.bootstrap.conf" \
   /etc/nginx/sites-available/docs.salvium.network
+install -m 0644 "$WWW_SOURCE/deploy/nginx/default.conf" \
+  /etc/nginx/sites-available/default
 ln -sfn /etc/nginx/sites-available/www.salvium.network /etc/nginx/sites-enabled/www.salvium.network
 ln -sfn /etc/nginx/sites-available/docs.salvium.network /etc/nginx/sites-enabled/docs.salvium.network
 nginx -t

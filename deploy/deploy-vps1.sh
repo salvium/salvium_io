@@ -7,6 +7,11 @@ vps_host="${VPS_HOST:-salvium-deploy@179.66.135.211}"
 staging_root=/var/lib/salvium-deploy/www
 release_id="$(date -u +%Y%m%dT%H%M%SZ)-$(git -C "$repo_root" rev-parse --short=12 HEAD)"
 
+if [[ -n "$(git -C "$repo_root" status --porcelain --untracked-files=normal)" ]]; then
+  printf 'Refusing to deploy a website worktree with uncommitted files.\n' >&2
+  exit 1
+fi
+
 (
   cd "$repo_root"
   corepack npm ci --ignore-scripts=false
