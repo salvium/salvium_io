@@ -34,6 +34,10 @@ ssh root@179.66.135.211 'bash -s' \
   < deploy/bootstrap-vps1.sh
 ```
 
+The shared TLS policy enables the standardized `X25519MLKEM768` hybrid
+post-quantum key agreement for capable TLS 1.3 clients and retains classical
+groups for compatibility. It applies to all HTTPS virtual hosts on VPS1.
+
 Set `LETSENCRYPT_EMAIL` in the remote command if certificate notices should go
 to an email address. Without it, Certbot registers without email.
 

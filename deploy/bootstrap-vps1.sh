@@ -265,6 +265,8 @@ install -m 0644 "$WWW_SOURCE/deploy/nginx/docs.salvium.network.bootstrap.conf" \
   /etc/nginx/sites-available/docs.salvium.network
 install -m 0644 "$WWW_SOURCE/deploy/nginx/default.conf" \
   /etc/nginx/sites-available/default
+install -m 0644 "$WWW_SOURCE/deploy/nginx/ssl-hardening.conf" \
+  /etc/nginx/conf.d/ssl-hardening.conf
 ln -sfn /etc/nginx/sites-available/www.salvium.network /etc/nginx/sites-enabled/www.salvium.network
 ln -sfn /etc/nginx/sites-available/docs.salvium.network /etc/nginx/sites-enabled/docs.salvium.network
 nginx -t
