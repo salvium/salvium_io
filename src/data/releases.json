@@ -1,28 +1,28 @@
 {
-  "generatedAt": "2026-12-13T22:26:01.372Z",
+  "generatedAt": "2026-12-14T03:46:54.653Z",
   "products": {
     "wallet": {
-      "version": "v1.1.3c",
-      "releasedAt": "2026-07-08T09:52:16Z",
-      "releaseUrl": "https://github.com/salvium/salvium-gui/releases/tag/v1.1.3c",
+      "version": "v1.2.0",
+      "releasedAt": "2026-12-14T01:58:20Z",
+      "releaseUrl": "https://github.com/salvium/salvium-gui/releases/tag/v1.2.0",
       "platforms": {
         "windows": {
           "name": "salvium-gui-windows-x64.zip",
-          "url": "https://github.com/salvium/salvium-gui/releases/download/v1.1.3c/salvium-gui-windows-x64.zip",
-          "sha256": "3c224578090a8fc2608ab7626ee1c6fb70272c945fcc6ea12eee2ded3a4634db",
-          "size": 47083816
+          "url": "https://github.com/salvium/salvium-gui/releases/download/v1.2.0/salvium-gui-windows-x64.zip",
+          "sha256": "d027310e208d4e29ba2083b4c8407d413f727d7e26e03fab4494d58724d11bb5",
+          "size": 49824863
         },
         "macos": {
-          "name": "salvium-gui-unsigned.dmg",
-          "url": "https://github.com/salvium/salvium-gui/releases/download/v1.1.3c/salvium-gui-unsigned.dmg",
-          "sha256": "f5b65f29f4f7246b0d31424b460ca548df074d5e846d5839ac0decd0c16b76ca",
-          "size": 88965671
+          "name": "salvium-gui-macos-arm64-unsigned.dmg",
+          "url": "https://github.com/salvium/salvium-gui/releases/download/v1.2.0/salvium-gui-macos-arm64-unsigned.dmg",
+          "sha256": "d410bd9011086ecc6ff1aa24e4324c1baf9b5a7681ac1411f784759f7df96dd5",
+          "size": 21100237
         },
         "linux": {
           "name": "salvium-gui-linux-x64-static.zip",
-          "url": "https://github.com/salvium/salvium-gui/releases/download/v1.1.3c/salvium-gui-linux-x64-static.zip",
-          "sha256": "092c2d9a820c02ef897fea768e13e138b1f96c4aba98fa41a392c14c5bf9a5fe",
-          "size": 58924870
+          "url": "https://github.com/salvium/salvium-gui/releases/download/v1.2.0/salvium-gui-linux-x64-static.zip",
+          "sha256": "0a865ae4dfe4838f37ed90468ce373b07742e1442d42e4b98353ddb80201c296",
+          "size": 59455347
         }
       }
     },
