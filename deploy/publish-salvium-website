@@ -10,27 +10,23 @@ release_file="$staging_root/.release-id"
 quarantine_root=/var/lib/salvium-publish/www
 site_root=/var/www/www.salvium.network
 
-test -f "$release_file"
-test ! -L "$release_file"
-release_id="$(head -c 100 "$release_file")"
-if [[ ! "$release_id" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7,40}$ ]]; then
-  printf 'Invalid release identifier.\n' >&2
-  exit 1
-fi
-
+[[ $# == 0 ]] || { printf 'This publisher accepts no arguments.\n' >&2; exit 1; }
+install -d -o root -g root -m 0700 /run/salvium-publish
+exec 9>/run/salvium-publish/www.lock
+flock -n 9 || { printf 'Another website publication is running.\n' >&2; exit 1; }
 install -d -o root -g root -m 0700 "$quarantine_root"
-quarantine="$quarantine_root/$release_id-$$"
-test -d "$source_dir"
-test ! -L "$source_dir"
-mv -T "$source_dir" "$quarantine"
-rm -f -- "$release_file"
+read -r release_id quarantine < <(/usr/bin/python3 \
+  /usr/local/libexec/salvium/static_snapshot.py "$staging_root" "$quarantine_root")
+[[ -n "$release_id" && -d "$quarantine" ]] || exit 1
 cleanup() { rm -rf -- "$quarantine"; }
 trap cleanup EXIT
-test -d "$quarantine"
-test ! -L "$quarantine"
 
 test -s "$quarantine/index.html"
 test -s "$quarantine/about/index.html"
+cmp --silent /etc/salvium-web/approved-releases.json "$quarantine/downloads/approved-releases.json" || {
+  printf 'Download approvals differ from the administrator-managed manifest.\n' >&2
+  exit 1
+}
 grep -Rqs --binary-files=without-match 'v1.2.0' "$quarantine"
 
 unexpected="$(find -P "$quarantine" -xdev -mindepth 1 \
@@ -61,7 +57,7 @@ if [[ -e "$release_dir" ]]; then
   exit 1
 fi
 
-install -d -m 0755 "$release_root" "$release_dir"
+install -d -o root -g root -m 0755 "$site_root" "$release_root" "$release_dir"
 rsync -a --delete --chown=root:root --chmod=D0755,F0644 \
   "$quarantine/" "$release_dir/"
 

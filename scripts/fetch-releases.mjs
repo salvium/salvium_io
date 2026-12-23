@@ -15,6 +15,7 @@
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { validateApprovedProduct, requireApprovedMetadata } from './release-policy.mjs';
 
 const OUT = path.resolve('src/data/releases.json');
 const DEFAULT_RELEASE_TAG = process.env.SALVIUM_RELEASE_TAG || 'v1.2.0';
@@ -77,20 +78,12 @@ function pickAsset(assets, patterns) {
   return null;
 }
 
-async function loadExisting() {
-  // If the network fetch fails we want to fall back to whatever is already
-  // committed so the build still produces a working site. Return an empty
-  // object if there's no prior file.
-  try {
-    return JSON.parse(await readFile(OUT, 'utf8'));
-  } catch (e) {
-    if (e.code === 'ENOENT') return {};
-    throw e;
-  }
-}
-
-const existing = await loadExisting();
-const result = { generatedAt: new Date().toISOString(), products: {} };
+// Approval is a separately reviewed, committed input. Generated output and
+// a live GitHub response cannot approve new wallet binaries or digests.
+const approvals = JSON.parse(await readFile('public/downloads/approved-releases.json', 'utf8'));
+const existing = approvals;
+for (const { key } of REPOS) validateApprovedProduct(key, approvals.products?.[key], RELEASE_TAGS[key]);
+const result = { generatedAt: approvals.generatedAt, products: {} };
 
 let anyFailed = false;
 for (const { key, owner, repo, patterns, fallbackUrl } of REPOS) {
@@ -109,10 +102,12 @@ for (const { key, owner, repo, patterns, fallbackUrl } of REPOS) {
     for (const os of Object.keys(patterns)) {
       product.platforms[os] = pickAsset(release.assets || [], patterns[os]);
     }
+    requireApprovedMetadata(key, approvals.products[key], product);
     result.products[key] = product;
     console.log(`fetch-releases: ${owner}/${repo} → ${release.tag_name} (${Object.keys(product.platforms).filter((k) => product.platforms[k]).length} platforms resolved)`);
   } catch (err) {
     anyFailed = true;
+    if (err.message.includes('differs from the operator-approved')) throw err;
     console.warn(`fetch-releases: ${owner}/${repo} failed: ${err.message}`);
     if (existing.products?.[key]?.version === requiredTag) {
       console.warn(`fetch-releases: ${owner}/${repo} reusing previous release data from disk`);
