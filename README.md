@@ -1,8 +1,8 @@
 # Salvium site (Astro)
 
 Successor to [`salvium/salvium_io`](https://github.com/salvium/salvium_io). Astro
-static-site generator with React islands for the interactive bits. Production
-is served by Nginx on VPS1 at `https://www.salvium.network`.
+static-site generator with React islands for the interactive bits.
+Public website: `https://www.salvium.network`.
 
 **Why Astro:** the Jekyll site had the right architecture (static HTML, free
 SEO, real permalinks, drop-a-markdown-file-to-publish) but a dated visual
@@ -34,7 +34,7 @@ npm run preview      # serve the built dist locally
    ---
    ```
 3. Body in normal markdown.
-4. `git push`. The deploy workflow rebuilds and ships.
+4. Build and review the generated pages before publishing.
 
 The dynamic route at `src/pages/blog/[...slug].astro` strips the date prefix
 from the filename, so the URL is `/blog/<slug>/` even though the file is named
@@ -69,12 +69,4 @@ for an isolated preview:
 | Production | `https://www.salvium.network` | `/`         | https://www.salvium.network     |
 | Local meta | `http://localhost:4321`       | `/`         | http://localhost:4321           |
 
-VPS1 builds and serves the generated `dist/` directory from a dedicated Nginx
-virtual host. See `deploy/VPS1.md` and `deploy/bootstrap-vps1.sh`.
-
-## Status
-
-Phase 1 (this commit): scaffold + content migration + base layout + homepage
-shell + blog. Secondary pages (about, donate, exchanges, faq, papers, pools,
-tools) and the full home-page sections (stats, tokenomics, roadmap, products,
-community) port across in subsequent commits.
+Run `npm run test:security` before publishing the generated `dist/` directory.

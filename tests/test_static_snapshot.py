@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-spec=importlib.util.spec_from_file_location('snapshot',Path(__file__).resolve().parents[1]/'deploy/lib/static_snapshot.py')
+spec=importlib.util.spec_from_file_location('snapshot',Path(__file__).resolve().parents[1]/'tools/static_snapshot.py')
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 class StaticPublication(unittest.TestCase):

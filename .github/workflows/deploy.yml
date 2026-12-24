@@ -1,7 +1,7 @@
 name: Build GitHub Pages preview
 
 # Triggers:
-# This is an optional preview only. Production is deployed to VPS1, so pushes
+# This is an optional preview only. Production is published separately, so pushes
 # do not publish a second copy of the site.
 #
 # Production values are the safe defaults. Manual runs may override them for
